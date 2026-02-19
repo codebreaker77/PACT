@@ -1,18 +1,8 @@
-/* ══════════════════════════════════════════════════════════════════════
- *  PACT — Protocol for Agent Communication & Tasks
- *  ──────────────────────────────────────────────────────────────────
- *  A developer tool framework for multi-agent AI collaboration.
- *  One command, N agents, real results.
+/*
+ * pact.c - main binary for PACT (Protocol for Agent Communication & Tasks)
  *
- *  Usage:
- *    pact.exe --mode code-review --file server.c
- *    pact.exe --mode debate --task "Is Rust worth adopting?" -v
- *    pact.exe --mode brainstorm --task "Caching strategies" --agents 3
- *    pact.exe --mode analyze --file db.c --task "Find race conditions" -nv
- *
- *  Compile:
- *    gcc -o pact pact.c pact_json.c pact_ollama.c pact_protocol.c -lws2_32
- * -Wall ══════════════════════════════════════════════════════════════════════
+ * Compile:
+ *   gcc -o pact pact.c pact_json.c pact_ollama.c pact_protocol.c -lws2_32 -Wall
  */
 
 #include "pact_json.h"
@@ -24,7 +14,7 @@
 #include <string.h>
 #include <time.h>
 
-/* ── Config & Defaults ────────────────────────────────────────────────── */
+/* --- config --- */
 
 #define DEFAULT_MODEL "gemma3"
 #define DEFAULT_MODE MODE_DEBATE
@@ -35,7 +25,7 @@
 #define MAX_FILE_SIZE (32 * 1024) /* 32 KB max file input */
 #define PREVIEW_LINES 3           /* lines shown in default verbosity */
 
-/* ── Enums ────────────────────────────────────────────────────────────── */
+/* --- enums --- */
 
 typedef enum {
   MODE_DEBATE,
@@ -50,7 +40,7 @@ typedef enum {
   VERB_SILENT   /* -nv : result only */
 } Verbosity;
 
-/* ── CLI Config ───────────────────────────────────────────────────────── */
+/* --- cli config struct --- */
 
 typedef struct {
   char model[PACT_MAX_MODEL];
@@ -63,7 +53,7 @@ typedef struct {
   char file_content[MAX_FILE_SIZE];
 } PactConfig;
 
-/* ── Mode Names ───────────────────────────────────────────────────────── */
+/* mode_name - returns string name for a mode enum */
 
 static const char *mode_name(PactMode m) {
   switch (m) {
@@ -80,7 +70,7 @@ static const char *mode_name(PactMode m) {
   }
 }
 
-/* ── Default Task Prompts ─────────────────────────────────────────────── */
+/* default_task - fallback prompt when --task is not specified */
 
 static const char *default_task(PactMode mode) {
   switch (mode) {
@@ -101,7 +91,8 @@ static const char *default_task(PactMode mode) {
   }
 }
 
-/* ── System Prompt Templates ──────────────────────────────────────────── */
+/* build_system_prompt - assemble the system prompt for an agent based on mode
+ */
 
 static void build_system_prompt(char *out, int out_size, const char *agent_name,
                                 PactMode mode, int num_agents) {
@@ -159,7 +150,7 @@ static void build_system_prompt(char *out, int out_size, const char *agent_name,
            agent_name, num_agents, mode_rules);
 }
 
-/* ── File Reader ──────────────────────────────────────────────────────── */
+/* read_input_file - slurp a file into a buffer */
 
 static int read_input_file(const char *path, char *buf, int buf_size) {
   FILE *f = fopen(path, "r");
@@ -178,7 +169,7 @@ static int read_input_file(const char *path, char *buf, int buf_size) {
   return total;
 }
 
-/* ── Build Ollama Messages ────────────────────────────────────────────── */
+/* build_messages - convert task history into ollama chat format */
 
 static int build_messages(const Task *task, const char *my_name,
                           const char *sys_prompt, Message *out, int max_out) {
@@ -212,7 +203,7 @@ static int build_messages(const Task *task, const char *my_name,
   return count;
 }
 
-/* ── Print with Verbosity ─────────────────────────────────────────────── */
+/* print_response - display agent output according to verbosity setting */
 
 static void print_response(const char *agent_name, const char *response,
                            Verbosity verb) {
@@ -244,7 +235,7 @@ static void print_response(const char *agent_name, const char *response,
   }
 }
 
-/* ── Save Output Files ────────────────────────────────────────────────── */
+/* save_transcript / save_result - write output files to .pact/output/ */
 
 static void save_transcript(const Task *task) {
   char dir[PACT_MAX_PATH];
@@ -290,7 +281,7 @@ static void save_result(const Task *task) {
   printf("  Result:     %s\n", path);
 }
 
-/* ── CLI Parsing ──────────────────────────────────────────────────────── */
+/* print_help / parse_args - command line handling */
 
 static void print_help(const char *prog) {
   printf("\n");
@@ -387,9 +378,7 @@ static int parse_args(int argc, char *argv[], PactConfig *cfg) {
   return 0;
 }
 
-/* ══════════════════════════════════════════════════════════════════════
-   MAIN
-   ══════════════════════════════════════════════════════════════════════ */
+/* --- main --- */
 int main(int argc, char *argv[]) {
   PactConfig cfg;
   if (parse_args(argc, argv, &cfg) != 0) {
@@ -479,9 +468,7 @@ int main(int argc, char *argv[]) {
     printf("  ──────────────────────────────────────────────────\n");
   }
 
-  /* ══════════════════════════════════════════════════════════════
-     MAIN LOOP — round-robin across agents
-     ══════════════════════════════════════════════════════════════ */
+  /* main loop - round-robin across agents */
   int total_turns = 0;
   int done = 0;
 

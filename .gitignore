@@ -1,0 +1,14 @@
+# build artifacts
+*.exe
+*.o
+*.obj
+
+# runtime data
+.pact/
+
+# editor / OS junk
+.vscode/
+*.swp
+*~
+Thumbs.db
+.DS_Store
