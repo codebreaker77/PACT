@@ -1,4 +1,4 @@
-# pact
+# PACT - Protocol for Agent Communication & Tasks
 
 Multi-agent collaboration tool that runs on your local Ollama instance. Point it at a problem, pick how many agents you want, and let them hash it out.
 
