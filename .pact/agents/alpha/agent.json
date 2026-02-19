@@ -1,0 +1,7 @@
+{
+  "name": "alpha",
+  "description": "Autonomous PACT agent backed by gemma3",
+  "model": "gemma3",
+  "endpoint": ".pact/agents/alpha",
+  "skills": ["debate"]
+}
